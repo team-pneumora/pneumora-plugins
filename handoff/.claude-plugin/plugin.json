@@ -1,9 +1,18 @@
 {
   "name": "handoff",
-  "description": "작업 종료 시 다음 작업자 핸드오프 자동화 — docs 체계적 기록·회귀 가드·harness 점검·HANDOFF 문서 생성",
-  "version": "0.3.0",
+  "description": "세션 마무리·핸드오프 자동화 — 상태 수집·회귀 가드·harness 점검·docs 기록·HANDOFF.md 진입점. SessionStart 재개 힌트 hook, 회귀 기록 스킬(log-regression), harness-lint, evals 동봉. Session closeout for Claude Code and Codex.",
+  "version": "0.4.0",
   "author": {
     "name": "Pneumora"
   },
-  "repository": "https://github.com/team-pneumora/pneumora-plugins"
+  "homepage": "https://github.com/team-pneumora/pneumora-plugins/tree/main/handoff",
+  "repository": "https://github.com/team-pneumora/pneumora-plugins",
+  "license": "MIT",
+  "keywords": [
+    "handoff",
+    "session-closeout",
+    "regression-log",
+    "harness-lint",
+    "codex"
+  ]
 }

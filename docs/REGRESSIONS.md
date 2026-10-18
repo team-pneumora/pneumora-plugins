@@ -1,7 +1,7 @@
 # Regression Log (아카이브)
 
 > 루트 `CLAUDE.md` 는 상시 주입 = 상시 과금이므로, 회귀 이력 전문은 여기에 보관한다.
-> 루트에는 한 줄 포인터만 남긴다. 새 항목은 `/pneumora:log-regression` 으로 추가.
+> 루트에는 한 줄 포인터만 남긴다. 새 항목은 `/handoff:log-regression` 으로 추가.
 > 재발 방지 규칙 중 **상시 각인이 필요한 것만** 루트 `## ⚠️ CRITICAL` 로 승격한다.
 
 ## 2026-05-14

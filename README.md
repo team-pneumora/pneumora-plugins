@@ -1,8 +1,8 @@
 # pneumora-plugins
 
-> Claude Code and Codex plugin collection — the official marketplace maintained by [Pneumora](https://github.com/team-pneumora)
+> Claude Code and Codex plugin marketplace maintained by [Pneumora](https://github.com/team-pneumora)
 
-A dual-compatible plugin marketplace that bundles Pneumora's productivity plugins. Claude Code reads the `.claude-plugin/` metadata, and Codex reads the `.agents/plugins/marketplace.json` plus each plugin's `.codex-plugin/plugin.json`.
+A dual-compatible marketplace. Claude Code reads `.claude-plugin/marketplace.json`, and Codex reads `.agents/plugins/marketplace.json` plus each plugin's `.codex-plugin/plugin.json`.
 
 ---
 
@@ -10,46 +10,31 @@ A dual-compatible plugin marketplace that bundles Pneumora's productivity plugin
 
 ### Claude Code
 
-Run this once in Claude Code CLI:
-
 ```bash
 claude plugin marketplace add team-pneumora/pneumora-plugins
+claude plugin install handoff@pneumora-plugins
 ```
 
-### 2. Install a plugin
-
-```bash
-claude plugin install <plugin-name>@pneumora-plugins
-```
-
-Example:
-
-```bash
-claude plugin install claude-md-harness@pneumora-plugins
-```
-
-Run `/reload-plugins` (or restart Claude Code) after installation and the skill loads.
+Run `/reload-plugins` (or restart Claude Code) after installation.
 
 ### Updating
 
-Installed plugins run from a cache under `~/.claude/plugins/cache/`, and **third-party marketplaces have auto-update disabled by default** — pushing a new version to this repository does not change what your session runs. To pick up a new version:
+Installed plugins run from a cache under `~/.claude/plugins/cache/`. Pushing a new version to this repository does not change what your session runs until you update:
 
 ```
 /plugin marketplace update pneumora-plugins
 /reload-plugins
 ```
 
-Verify with `ls ~/.claude/plugins/cache/pneumora-plugins/<plugin>/`. To make this automatic, run `/plugin` → **Marketplaces** tab → **Enable auto-update**.
+Verify with `ls ~/.claude/plugins/cache/pneumora-plugins/handoff/`. To make this automatic, run `/plugin` → **Marketplaces** → **Enable auto-update**.
 
 ### Codex
 
-This repository includes Codex-compatible plugin metadata:
-
 - Marketplace: `.agents/plugins/marketplace.json`
-- Plugin manifests: `<plugin-name>/.codex-plugin/plugin.json`
-- Skills: `<plugin-name>/skills/<skill-name>/SKILL.md`
+- Plugin manifest: `handoff/.codex-plugin/plugin.json`
+- Skills: `handoff/skills/<skill-name>/SKILL.md`
 
-Add or import this repository as a local Codex plugin marketplace, then install one of the plugin entries from the `pneumora-plugins` marketplace. If your Codex environment only supports direct skills, copy the desired `<plugin-name>/skills/<name>/` folder into `$CODEX_HOME/skills/`.
+Add this repository as a local Codex plugin marketplace, or copy `handoff/skills/<name>/` into `$CODEX_HOME/skills/` to use the skills directly. Codex does not run Claude Code hooks.
 
 ---
 
@@ -57,84 +42,78 @@ Add or import this repository as a local Codex plugin marketplace, then install 
 
 | Plugin | Description |
 |--------|-------------|
-| [`claude-md-harness`](./claude-md-harness) | Distribute `CLAUDE.md` or `AGENTS.md` across your project in an OOP inheritance model (Root → Module → Leaf) |
-| [`pneumora`](./pneumora) | Intentional memory & regression-prevention workflow — CRITICAL section, regression log, deploy guard, exploration workflow |
-| [`ceo-dev-loop`](./ceo-dev-loop) | Goal-driven automation loop — Dev implements, CEO/PM review criteria guide checkpoints until the goal is met |
-| [`handoff`](./handoff) | Work-closeout automation — one trigger runs status capture, regression guard, harness lint, structured docs (sessions/decisions/regressions), and a `HANDOFF.md` entry point for the next worker |
+| [`handoff`](./handoff) | Session closeout for the next worker (person, agent, or you on another machine): one trigger captures state, guards regressions, lints the CLAUDE.md/AGENTS.md harness, writes `docs/` records, and refreshes `docs/handoff/HANDOFF.md`. Ships a `log-regression` skill, a SessionStart hook that injects the resume point, a SessionEnd staleness nudge, `harness-lint.sh`, and evals |
 
-> This table is updated whenever a new plugin is added.
+### Retired plugins (2026-10-18)
+
+`ceo-dev-loop`, `pneumora`, and `claude-md-harness` were retired after a usage and built-in review: `/goal`, the Agent and Workflow tools, the built-in `Explore` subagent, auto memory, lazy-loaded subdirectory `CLAUDE.md`, and `.claude/rules/` cover what they did, and the `claude-` prefix is now a reserved plugin name. Their last state is tagged `archive/pre-consolidation-2026-10-18`. The pieces still worth keeping (regression logging, harness lint) live in `handoff`. The marketplace sets `forceRemoveDeletedPlugins`, so a marketplace update uninstalls them.
 
 ---
 
 ## Marketplace Layout
 
-This repository follows both Claude Code and Codex marketplace layouts:
-
 ```
 pneumora-plugins/
-├── .claude-plugin/
-│   └── marketplace.json          # Claude Code marketplace metadata + plugin registry
-├── .agents/
-│   └── plugins/
-│       └── marketplace.json      # Codex marketplace metadata + plugin registry
-├── claude-md-harness/             # Plugin 1
-│   ├── .claude-plugin/
-│   │   └── plugin.json            # Claude Code plugin metadata
-│   ├── .codex-plugin/
-│   │   └── plugin.json            # Codex plugin metadata
+├── .claude-plugin/marketplace.json     # Claude Code registry
+├── .agents/plugins/marketplace.json    # Codex registry
+├── handoff/
+│   ├── .claude-plugin/plugin.json
+│   ├── .codex-plugin/plugin.json
+│   ├── hooks/                          # hooks.json + SessionStart / SessionEnd scripts
 │   ├── skills/
-│   │   └── claude-md-harness/
-│   │       └── SKILL.md           # Auto-triggered skill body
+│   │   ├── handoff/                    # SKILL.md, agents/openai.yaml, scripts/harness-lint.sh
+│   │   └── log-regression/             # SKILL.md, agents/openai.yaml
+│   ├── evals/                          # claude plugin eval cases
 │   └── README.md
 ├── scripts/
-│   └── new-plugin.sh              # Scaffolding script for new plugins
-└── README.md                      # ← this file
+│   ├── new-plugin.sh                   # scaffold a new dual plugin
+│   └── validate-plugins.sh             # manifest sync + zombie-file check (also the pre-push hook)
+├── docs/                               # HANDOFF.md entry point, REGRESSIONS.md archive
+└── README.md
 ```
 
-Each plugin lives in its own directory with both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. Shared skills live under `skills/<name>/SKILL.md`.
+Every plugin ships both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, and keeps the same `version` in both.
+
+---
+
+## Validation
+
+```bash
+claude plugin validate .                 # marketplace + every plugin manifest (reserved names, paths, schema)
+bash scripts/validate-plugins.sh         # dual-manifest version sync, registry membership, untracked zombie files
+claude plugin eval ./handoff --runs 1 --ablation none   # behavioral smoke test (read-only tools)
+```
+
+The second command also runs as a `PreToolUse` hook on `git push` in this repository (`.claude/settings.json`).
 
 ---
 
 ## Adding a New Plugin (Contributors)
 
-Run the scaffolding script from the repository root. It creates the required Claude Code and Codex files and registers the plugin in both marketplace files automatically.
+Run the scaffolding script from the repository root. It creates the Claude Code and Codex files and registers the plugin in both marketplace files.
 
 ```bash
 bash scripts/new-plugin.sh <plugin-name> "One-line plugin description"
 ```
 
-Example:
-
-```bash
-bash scripts/new-plugin.sh my-cool-skill "Description of my cool skill"
-```
-
 After running:
 
-1. Fill in the `TODO` sections in `<plugin-name>/skills/<plugin-name>/SKILL.md` with the actual skill content
+1. Fill in the `TODO` sections in `<plugin-name>/skills/<plugin-name>/SKILL.md` (put Korean and English trigger phrases in `description`; keep `description` + `when_to_use` under 1,536 characters)
 2. Update `<plugin-name>/README.md`
-3. Add a row to the "Available Plugins" table in the root `README.md`
-4. Commit & push
+3. Add a row to the "Available Plugins" table above
+4. Run the validation commands, then commit and push
 
-### What the script does
-
-- Validates the plugin name (kebab-case)
-- Creates `<plugin-name>/.claude-plugin/plugin.json` with default Pneumora metadata
-- Creates `<plugin-name>/.codex-plugin/plugin.json` with Codex metadata and interface fields
-- Creates `<plugin-name>/skills/<plugin-name>/SKILL.md` from a TODO template
-- Creates `<plugin-name>/README.md`
-- Appends the new entry to `.claude-plugin/marketplace.json`
-- Appends the new entry to `.agents/plugins/marketplace.json`
-- Rejects duplicate plugin names with a clear error
+The script rejects names that are not kebab-case and names Claude Code reserves for Anthropic's own plugins (`claude-*`, `anthropic-*`, `cc-plugin-*`, …).
 
 ---
 
 ## Development Principles
 
 1. **Write specific skill trigger descriptions** — auto-load accuracy depends on this
-2. **DRY** — don't repeat in sub-plugins what's already stated at a higher level
-3. **Meaningful versioning** — `version` in `plugin.json` follows semver
-4. **Korean docs first, English code** — consistent with Pneumora's overall conventions
+2. **Prefer built-ins** — before adding a plugin feature, check whether Claude Code already ships it (hooks events, `/goal`, `/loop`, subagents, auto memory, `.claude/rules/`)
+3. **Boundary gates over per-turn rituals** — enforce at completion boundaries and with hooks, not with instructions the model must remember every turn
+4. **Meaningful versioning** — bump `.claude-plugin` and `.codex-plugin` together
+5. **Korean docs first, English code**
 
 ---
 

@@ -1,6 +1,6 @@
 interface:
   display_name: "Handoff"
-  short_description: "Work-closeout automation for the next worker."
+  short_description: "Session closeout: record state, guard regressions, lint the harness, refresh HANDOFF.md."
   default_prompt: "Use $handoff to wrap up this session and write a handoff for the next worker."
 
 policy:

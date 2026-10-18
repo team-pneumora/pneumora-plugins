@@ -47,6 +47,14 @@ if ! [[ "$PLUGIN_NAME" =~ ^[a-z][a-z0-9-]*$ ]]; then
   exit 1
 fi
 
+# 예약어 검증 — `claude plugin validate` 가 Anthropic 소유 플러그인으로 간주해 거부하는 이름
+# (2026-10 실측: claude-md-harness 가 이 규칙에 걸려 마켓플레이스 검증 전체가 실패)
+case "$PLUGIN_NAME" in
+  claude-*|anthropic-*|anthropics-*|cc-plugin-*|claude|anthropic|anthropics|claude-code|claude-mods)
+    echo "Error: plugin name '$PLUGIN_NAME' is reserved (passes as one of Anthropic's own). Name it for what it does." >&2
+    exit 1 ;;
+esac
+
 # --- locate repo root ---------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"

@@ -1,7 +1,7 @@
 {
   "name": "handoff",
-  "version": "0.3.0",
-  "description": "작업 종료 시 다음 작업자 핸드오프 자동화 — docs 체계적 기록·회귀 가드·harness 점검·HANDOFF 문서 생성",
+  "version": "0.4.0",
+  "description": "세션 마무리·핸드오프 자동화 — 상태 수집·회귀 가드·harness 점검·docs 기록·HANDOFF.md 진입점. 회귀 기록 스킬(log-regression)과 harness-lint 동봉. Session closeout for Claude Code and Codex.",
   "author": {
     "name": "Pneumora",
     "url": "https://github.com/team-pneumora"
@@ -14,13 +14,14 @@
     "claude",
     "handoff",
     "session-closeout",
+    "regression-log",
     "documentation"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Handoff",
-    "shortDescription": "Work-closeout automation for the next worker.",
-    "longDescription": "One trigger runs the whole closeout: capture git and build state, guard against regressions and untracked deploy files, lint and repair the CLAUDE.md/AGENTS.md harness, write structured records under docs/ (sessions, decisions, regressions), and produce a single docs/handoff/HANDOFF.md entry point the next person or agent reads first. Respects existing project conventions instead of imposing a new layout.",
+    "shortDescription": "Session closeout and work handoff for the next worker.",
+    "longDescription": "One trigger runs the whole closeout: capture git and build state, guard against regressions and untracked deploy files, lint and repair the CLAUDE.md/AGENTS.md harness, write structured records under docs/ (sessions, decisions, regressions), and refresh the single docs/handoff/HANDOFF.md entry point the next person or agent reads first. A second skill, log-regression, records one regression as symptom / impact / prevention. Respects existing project conventions instead of imposing a new layout. In Claude Code, hooks also inject the HANDOFF.md resume point at session start and warn at session end when it has gone stale.",
     "developerName": "Pneumora",
     "category": "Productivity",
     "capabilities": [
@@ -32,7 +33,7 @@
     "defaultPrompt": [
       "Use $handoff to wrap up this session and write a handoff for the next worker.",
       "Use $handoff to capture what changed, record open issues, and refresh HANDOFF.md.",
-      "Use $handoff to check for regressions and untracked files before I stop working."
+      "Use $log-regression to record this regression: <symptom in one line>."
     ]
   }
 }

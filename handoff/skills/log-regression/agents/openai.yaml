@@ -1,0 +1,7 @@
+interface:
+  display_name: "Log Regression"
+  short_description: "Record a regression as symptom / impact / prevention under docs/regressions/."
+  default_prompt: "Use $log-regression to record this regression: <symptom in one line>."
+
+policy:
+  allow_implicit_invocation: true
