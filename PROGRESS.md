@@ -1,18 +1,49 @@
 # PROGRESS
 
 > 세션 연속성용. 규칙·구조는 `CLAUDE.md` 참조.
-> 최종 업데이트: 2026-07-27
+> 최종 업데이트: 2026-10-18
 
 ## 활성 컨텍스트
 
 <!-- auto-compact 후 여기부터 읽는다. 작업 중 매 턴 갱신. -->
 
-- **현재 만지는 파일**: (없음 — Opus 5 가이드 반영 작업 완료, 미커밋)
-- **미해결 결정**: 없음 (직전 세션의 `claude-md-harness` 미점검 건은 이번에 v1.2.0 으로 해소)
-- **다음 작업 첫 단계**: 커밋 → push (계정 확인 필수) → `/plugin marketplace update pneumora-plugins` + `/reload-plugins` 로 캐시 갱신. 그다음 실제 프로젝트에서 `/ceo-dev-loop:init "목표"` 로 루프 1회 완주 — 여전히 유일한 미검증 영역
-- **커밋 상태**: 미커밋 24파일 (4개 플러그인 전부 bump: 0.9.0 / 1.2.0 / 0.4.0 / 0.3.0)
+- **현재 만지는 파일**: (없음 — 마켓플레이스 통합 + handoff v0.4.0 로컬 커밋 완료, 미push)
+- **미해결 결정**: 없음
+- **다음 작업 첫 단계**: push (team-pneumora 계정 확인) → `/plugin marketplace update pneumora-plugins` + `/reload-plugins` → 캐시에 `handoff/0.4.0` 확인, 은퇴 3종이 `forceRemoveDeletedPlugins` 로 빠졌는지 확인. 그다음 quanter 에서 "작업 기록하고 세션 종료" 1회 — 3단계가 CLAUDE.md 의 `## CEO-Dev 자동 루프 규칙` 블록(43줄)을 걷어내는지, SessionStart 주입이 보이는지
+- **커밋 상태**: 로컬 커밋 2개 미push (통합 refactor + docs)
 - **진입점**: `docs/handoff/HANDOFF.md`
-- **하네스 여유**: CLAUDE.md 784/800, AGENTS.md 797/800 — 다음 규칙 추가 시 기계 강제되는 CRITICAL(#2·#3)부터 축약
+- **하네스 여유**: CLAUDE.md 2396/2400B, AGENTS.md 2400/2400B — 다음 규칙 추가 시 Global Rules 에서 한 줄 빼야 한다
+
+## 2026-10-18 세션 — 플러그인 필요성 검토 → 마켓플레이스 4→1 통합 (handoff v0.4.0)
+
+### 근거 (프롬프트 히스토리 11,305건 · 2025-09~ · Claude Code 2.1.302)
+
+| 플러그인 | 사용 | 마지막 | 빌트인 대체 |
+|---|---|---|---|
+| handoff | "작업 기록하고 세션 종료" 297회, 9월 113·10월 64 | 당일 | 없음 — HANDOFF.md 는 다른 PC·사람용. 자동 메모리는 머신 로컬 |
+| ceo-dev-loop | 슬래시 6회 | 09-08 | `/goal`(조건 충족까지 턴 재개, Stop hook 연속 8회 차단 상한 내장) · Agent/Workflow 도구 |
+| pneumora | 15회, 14회가 04-17 | 05-26 | Explore 서브에이전트 · 자동 메모리. 회귀는 handoff 의 `docs/regressions/` 가 실사용 |
+| claude-md-harness | 3회, enabledPlugins false | 04-17 | 서브디렉토리 CLAUDE.md 지연 로드 · `.claude/rules/ paths:`. 이름이 validator 예약어 오류 |
+
+잔재: quanter CLAUDE.md 106줄 중 43줄이 끝난 루프 규칙(v0.7.0) · STATUS.md 활성 블록 누적 154줄.
+
+### 조치
+
+- **은퇴 3종** `git rm` (태그 `archive/pre-consolidation-2026-10-18`). marketplace.json 에 `description` 추가, `renames: null` + `forceRemoveDeletedPlugins` 로 사용자 측 자동 제거
+- **handoff 0.3.0 → 0.4.0**: `log-regression` 스킬 신설(docs/regressions/ 형식, 관례 존중 표) · `harness-lint.sh` 이식 · SessionStart hook(`session-start.sh` → `session_start.py`, 🎯🔜🧭 ≤ 6,000자 additionalContext) · SessionEnd hook(HANDOFF 보다 새로운 코드 커밋/미커밋 파일이면 stderr 한 줄, exit 2) · frontmatter `when_to_use`·`allowed-tools` · 구 0단계(센티널) 제거, 3단계 묵은 블록 정리 · 4단계 STATUS 1블록 규칙 · `evals/` 3케이스
+- **루트**: CRITICAL #6(안전밸브 쌍) → `docs/REGRESSIONS.md` 로 강등(루프 은퇴로 대상 소멸, 예산 확보) · Global Rules 에 예약어·1,536자·빌트인 우선 추가 · Directory Map 1행 · `new-plugin.sh` 예약어 접두 거부 · `.gitattributes` `*.py`
+
+### 검증
+
+- `claude plugin validate .` / `./handoff` 통과 (이전: claude-md-harness 예약어 오류로 실패) · `validate-plugins.sh` 통과 · `bash -n` LF/CRLF 통과 · harness-lint 경고 0
+- hook 실측: SessionStart — 이 레포 1,688자 · quanter 3,333자 주입, HANDOFF 없는 디렉토리 무출력 / SessionEnd — 이 레포(07-25 HANDOFF, 07-27 커밋) 경고 + exit 2, quanter 침묵, 빈 디렉토리 침묵, 0.6초
+- `claude plugin eval ./handoff --runs 1 --ablation none`: 3/3 통과 (closeout-trigger 4턴 · regression-trigger 5턴 + handoff 미발화 · no-trigger 3턴 미발화) · $0.28. 첫 실행에서 no-trigger 의 description 이 따옴표로 시작해 YAML 파싱 실패 → 문구 수정
+- Windows 네이티브는 eval 에 Bash 권한을 못 줘 산출물 검증은 WSL2/Linux 몫
+
+### 미결
+
+- 실사용 프로젝트 CLAUDE.md 의 루프 규칙 블록은 handoff 3단계가 다음 종료 때 걷어낸다 (수동 선행 가능)
+- SessionEnd 경고가 시끄러우면 `HANDOFF_NUDGE_GRACE` 상향 또는 hooks.json 에서 제거
 
 ## 2026-07-27 세션 — Opus 5 프롬프트 가이드 반영 (4개 플러그인 전부 bump)
 
