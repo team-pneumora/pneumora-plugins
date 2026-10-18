@@ -4,7 +4,7 @@
 
 ## 🎯 현재 목표
 
-마켓플레이스를 handoff 하나로 통합(v0.4.0)하고 배포까지 반영. 코드·문서는 로컬 커밋 완료, **push · 캐시 갱신 · 실사용 1회 확인이 남았다.**
+마켓플레이스를 handoff 하나로 통합(v0.4.0). push 와 이 PC 의 캐시 갱신(0.4.0 설치)까지 끝났고, **실사용 프로젝트에서 종료 1회 확인만 남았다.**
 
 ## ✅ 방금 끝낸 작업
 
@@ -14,14 +14,13 @@
 
 ## 🔜 다음 단계 (바로 착수)
 
-1. **push** — `gh auth status` 로 활성 계정이 `team-pneumora` 인지 확인 후 `git push origin main --tags` (Mombin 이면 403)
-2. **캐시 갱신** — `/plugin marketplace update pneumora-plugins` → `/reload-plugins` → `ls ~/.claude/plugins/cache/pneumora-plugins/` 에 `handoff/0.4.0` 만 남는지(은퇴 3종 자동 제거) 확인
-3. **실사용 1회** — quanter 에서 새 세션을 열어 SessionStart 주입(🎯🔜🧭)이 보이는지, "작업 기록하고 세션 종료" 때 3단계가 `## CEO-Dev 자동 루프 규칙` 43줄을 걷어내고 STATUS.md 를 1블록으로 줄이는지
-4. 거슬리면 SessionEnd 경고 조정 — `HANDOFF_NUDGE_GRACE` 상향 또는 `handoff/hooks/hooks.json` 에서 SessionEnd 제거
+1. **실사용 1회** — quanter 에서 새 세션을 열어 SessionStart 주입(🎯🔜🧭)이 보이는지, "작업 기록하고 세션 종료" 때 3단계가 `## CEO-Dev 자동 루프 규칙` 43줄을 걷어내고 STATUS.md 를 1블록으로 줄이는지
+2. **다른 PC** — `/plugin marketplace update pneumora-plugins` → `/reload-plugins` → `ls ~/.claude/plugins/cache/pneumora-plugins/handoff/` 에 `0.4.0` 확인 (은퇴 3종은 `forceRemoveDeletedPlugins` 로 자동 제거)
+3. 거슬리면 SessionEnd 경고 조정 — `HANDOFF_NUDGE_GRACE` 상향 또는 `handoff/hooks/hooks.json` 에서 SessionEnd 제거
 
 ## ⚠️ 회귀 주의 / 함정
 
-- **설치된 플러그인은 캐시에서 돈다** — push 해도 2번 전까지 세션은 0.3.0 (hook 없음). 확인: `ls ~/.claude/plugins/cache/pneumora-plugins/handoff/`
+- **설치된 플러그인은 캐시에서 돈다** — 이 PC 는 0.4.0 으로 갱신됐지만 **재시작한 세션부터** hook 이 붙는다. 갱신 안 한 PC 는 0.3.0(hook 없음)
 - **루트 하네스 예산 여유 0** — CLAUDE.md 2396/2400B. 규칙을 더하려면 한 줄을 빼라 (`bash handoff/skills/handoff/scripts/harness-lint.sh CLAUDE.md`)
 - **eval `prompt.md` 의 description 이 따옴표로 시작하면 YAML 파싱 실패** — 그 케이스 전체가 로드되지 않는다 (오늘 실측)
 - **Windows 네이티브 eval 은 Bash/Write 권한 불가** — 트리거 케이스만 돈다. 산출물 검증은 WSL2/Linux 에서 `--allow-tools Write Edit "Bash(git *)"`
@@ -30,7 +29,7 @@
 
 ## 🧭 재개 지점
 
-- 브랜치: `main` · 작업 트리: clean (로컬 커밋 2개 미push)
+- 브랜치: `main` · 작업 트리: clean · `origin/main` 동기 · push 는 Mombin 계정으로 가능(2026-10-18 collaborator 등록)
 - 시작 파일: 이 파일 → `PROGRESS.md` `## 활성 컨텍스트`
 - 실행·검증:
   ```bash

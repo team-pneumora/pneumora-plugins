@@ -7,10 +7,10 @@
 
 <!-- auto-compact 후 여기부터 읽는다. 작업 중 매 턴 갱신. -->
 
-- **현재 만지는 파일**: (없음 — 마켓플레이스 통합 + handoff v0.4.0 로컬 커밋 완료, 미push)
+- **현재 만지는 파일**: (없음 — 통합 push 완료 `3f15d98`·`e8850be`, 이 PC 에 handoff 0.4.0 설치)
 - **미해결 결정**: 없음
-- **다음 작업 첫 단계**: push (team-pneumora 계정 확인) → `/plugin marketplace update pneumora-plugins` + `/reload-plugins` → 캐시에 `handoff/0.4.0` 확인, 은퇴 3종이 `forceRemoveDeletedPlugins` 로 빠졌는지 확인. 그다음 quanter 에서 "작업 기록하고 세션 종료" 1회 — 3단계가 CLAUDE.md 의 `## CEO-Dev 자동 루프 규칙` 블록(43줄)을 걷어내는지, SessionStart 주입이 보이는지
-- **커밋 상태**: 로컬 커밋 2개 미push (통합 refactor + docs)
+- **다음 작업 첫 단계**: quanter 에서 새 세션 → SessionStart 주입(🎯🔜🧭) 확인 → "작업 기록하고 세션 종료" 1회로 3단계가 CLAUDE.md 의 `## CEO-Dev 자동 루프 규칙` 블록(43줄)을 걷어내는지 확인
+- **커밋 상태**: clean · `origin/main` 동기
 - **진입점**: `docs/handoff/HANDOFF.md`
 - **하네스 여유**: CLAUDE.md 2396/2400B, AGENTS.md 2400/2400B — 다음 규칙 추가 시 Global Rules 에서 한 줄 빼야 한다
 
@@ -39,6 +39,11 @@
 - hook 실측: SessionStart — 이 레포 1,688자 · quanter 3,333자 주입, HANDOFF 없는 디렉토리 무출력 / SessionEnd — 이 레포(07-25 HANDOFF, 07-27 커밋) 경고 + exit 2, quanter 침묵, 빈 디렉토리 침묵, 0.6초
 - `claude plugin eval ./handoff --runs 1 --ablation none`: 3/3 통과 (closeout-trigger 4턴 · regression-trigger 5턴 + handoff 미발화 · no-trigger 3턴 미발화) · $0.28. 첫 실행에서 no-trigger 의 description 이 따옴표로 시작해 YAML 파싱 실패 → 문구 수정
 - Windows 네이티브는 eval 에 Bash 권한을 못 줘 산출물 검증은 WSL2/Linux 몫
+
+### 배포
+
+- 사용자가 Mombin 계정을 레포 collaborator 로 등록 → 계정 전환 없이 `git push origin main --tags` 성공 (태그 포함)
+- `claude plugin marketplace update pneumora-plugins` + `claude plugin update handoff@pneumora-plugins` → 0.3.0 → 0.4.0, 은퇴 3종은 로컬 uninstall. 캐시 디렉토리(`ceo-dev-loop/` 등)는 남아 있으나 미설치 상태
 
 ### 미결
 
