@@ -1,0 +1,7 @@
+interface:
+  display_name: "Remember"
+  short_description: "Save a decision or preference to Heirmos right now."
+  default_prompt: "Use $remember to save this decision."
+
+policy:
+  allow_implicit_invocation: true

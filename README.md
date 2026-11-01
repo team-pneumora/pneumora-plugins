@@ -43,6 +43,7 @@ Add this repository as a local Codex plugin marketplace, or copy `handoff/skills
 | Plugin | Description |
 |--------|-------------|
 | [`handoff`](./handoff) | Session closeout for the next worker (person, agent, or you on another machine): one trigger captures state, guards regressions, lints the CLAUDE.md/AGENTS.md harness, writes `docs/` records, and refreshes `docs/handoff/HANDOFF.md`. Ships a `log-regression` skill, a SessionStart hook that injects the resume point, a SessionEnd staleness nudge, `harness-lint.sh`, and evals |
+| [`heirmos`](./heirmos) | Memory for coding agents: a SessionStart briefing from your own [Heirmos](https://heirmos.com) memory, automatic capture of decisions and preferences at PreCompact / SessionEnd, and `recall` / `remember` skills. One memory shared with Codex, Claude.ai and ChatGPT. Requires `uv tool install heirmos-cli` and `HEIRMOS_API_KEY` |
 
 ### Retired plugins (2026-10-18)
 

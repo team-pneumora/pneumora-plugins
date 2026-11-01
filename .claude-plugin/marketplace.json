@@ -22,6 +22,19 @@
         "regression-log",
         "harness-lint"
       ]
+    },
+    {
+      "name": "heirmos",
+      "source": "./heirmos",
+      "description": "코딩 에이전트 자동 기억 (v0.1.0). SessionStart hook 이 내 Heirmos 기억에서 이 저장소 브리핑을 주입하고, PreCompact·SessionEnd hook 이 대화(프롬프트+산문만, 자격증명 리댁션)를 보내 결정·선호를 자동 저장. 스킬 /heirmos:recall · /heirmos:remember. Codex·Claude.ai·ChatGPT 와 같은 기억을 공유. 필요: pip 패키지 heirmos-cli + HEIRMOS_API_KEY.",
+      "category": "productivity",
+      "tags": [
+        "memory",
+        "context",
+        "session-start",
+        "capture",
+        "mcp"
+      ]
     }
   ]
 }

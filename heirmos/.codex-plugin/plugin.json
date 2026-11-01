@@ -1,0 +1,36 @@
+{
+  "name": "heirmos",
+  "version": "0.1.0",
+  "description": "코딩 에이전트 자동 기억 — 세션 시작에 내 Heirmos 기억 브리핑, 컴팩트·세션 종료 때 결정·선호를 자동 저장. Claude Code·Codex·Claude.ai·ChatGPT 가 한 기억을 공유. Memory for coding agents shared across Claude Code, Codex, Claude.ai and ChatGPT.",
+  "author": {
+    "name": "Pneumora",
+    "url": "https://github.com/team-pneumora"
+  },
+  "homepage": "https://heirmos.com",
+  "repository": "https://github.com/team-pneumora/pneumora-plugins",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "claude",
+    "memory",
+    "mcp",
+    "heirmos"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Heirmos",
+    "shortDescription": "Your own memory across coding agents — recall past decisions, save new ones.",
+    "longDescription": "Heirmos keeps one memory for all your agents. In Codex these skills recall your past decisions, preferences and project facts (heirmos_search / heirmos_surface / heirmos_read over the Heirmos MCP server) and save new ones (heirmos_write). Automatic capture of Codex sessions runs through the heirmos CLI (pip package heirmos-cli) and AGENTS.md — see https://dashboard.heirmos.com/guide. In Claude Code the plugin also adds a SessionStart briefing and PreCompact/SessionEnd capture hooks.",
+    "developerName": "Pneumora",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://heirmos.com",
+    "defaultPrompt": [
+      "Use $recall to find what I decided about this before.",
+      "Use $remember to save this decision to Heirmos."
+    ]
+  }
+}

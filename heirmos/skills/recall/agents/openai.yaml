@@ -1,0 +1,7 @@
+interface:
+  display_name: "Recall"
+  short_description: "Recall your past decisions and project facts from Heirmos."
+  default_prompt: "Use $recall to find what I decided about <topic>."
+
+policy:
+  allow_implicit_invocation: true
