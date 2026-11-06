@@ -64,9 +64,17 @@ plugin runtime). Logs: `<state dir>/capture.log`.
 - `/heirmos:remember` — save a decision or preference right now (MCP
   `heirmos_write`; without MCP the session is captured automatically).
 
-For in-conversation tools (`heirmos_search`, `heirmos_write`, …) connect the MCP
-server too: `claude mcp add --transport http heirmos https://mcp.heirmos.com/mcp`
-(OAuth, no key needed).
+## MCP tools (bundled)
+
+The plugin also registers the Heirmos MCP server (`.mcp.json`), authenticated
+with the same `HEIRMOS_API_KEY` — no separate `claude mcp add`, no OAuth. The
+in-conversation tools (`heirmos_search`, `heirmos_read`, `heirmos_write`, …)
+appear after `/reload-plugins`; `/mcp` shows the connection. Without the key the
+server simply fails to connect (hooks still exit silently). If you had already
+added `heirmos` by hand with `claude mcp add`, you may remove that entry.
+
+Without MCP, `heirmos read <path>` prints one memory in full (and, like
+`heirmos_read`, records the recall).
 
 ## Privacy
 

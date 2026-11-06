@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "heirmos": {
+      "type": "http",
+      "url": "https://mcp.heirmos.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${HEIRMOS_API_KEY:-}"
+      }
+    }
+  }
+}

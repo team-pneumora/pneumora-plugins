@@ -1,6 +1,6 @@
 {
   "name": "heirmos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Heirmos memory for Claude Code — a briefing from your own memory at session start, and automatic capture of durable facts (decisions, preferences, methods) before compaction and at session end. One memory shared across your agents: Claude Code, Codex, Claude.ai, ChatGPT.",
   "author": {
     "name": "Pneumora",

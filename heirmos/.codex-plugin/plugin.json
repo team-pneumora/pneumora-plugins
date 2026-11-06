@@ -1,6 +1,6 @@
 {
   "name": "heirmos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "코딩 에이전트 자동 기억 — 세션 시작에 내 Heirmos 기억 브리핑, 컴팩트·세션 종료 때 결정·선호를 자동 저장. Claude Code·Codex·Claude.ai·ChatGPT 가 한 기억을 공유. Memory for coding agents shared across Claude Code, Codex, Claude.ai and ChatGPT.",
   "author": {
     "name": "Pneumora",

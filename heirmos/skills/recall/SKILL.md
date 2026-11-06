@@ -16,12 +16,12 @@ index is not the memory itself — read what you need.
    - `heirmos_read <path>` for the full memory. **Reading is what records a
      recall** — the briefing and search hits alone do not.
 2. **Without MCP** (API key only): run the CLI from the repo root and read the
-   packet, then fetch full memories through the REST API if needed:
+   packet, then read the full memory with the CLI (it sends the client label,
+   so the recall counts for this agent — a bare `curl` does not):
 
    ```bash
    heirmos briefing --hint "<topic the user asked about>"
-   curl -s -H "Authorization: Bearer $HEIRMOS_API_KEY" \
-        "$HEIRMOS_API_BASE/v1/memories/<path>"
+   heirmos read <path>
    ```
 
 3. When you use a memory, cite its path (`projects/heirmos/decisions.md`) so
