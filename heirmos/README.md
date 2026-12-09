@@ -18,6 +18,11 @@ silently.
 
 ## Install (3 steps)
 
+> **Or let your agent do it.** In Claude Code or Codex, say: *"Read
+> https://raw.githubusercontent.com/team-pneumora/pneumora-plugins/main/heirmos/INSTALL_FOR_AGENTS.md
+> and install Heirmos for me."* The agent runs every step below and keeps your
+> key out of the chat.
+
 1. **CLI** — the plugin drives the `heirmos` command:
 
    ```bash
