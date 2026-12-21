@@ -62,7 +62,7 @@ Capture only sends turns newer than the last successful capture for that session
 (state file under `~/.heirmos/state/`, or `$CLAUDE_PLUGIN_DATA/state` inside the
 plugin runtime). Logs: `<state dir>/capture.log`.
 
-### Did it actually become a memory? (CLI 0.4+)
+### Did it actually become a memory? (CLI 0.4.1+)
 
 A capture can reach the server and still produce nothing — the conversation held
 nothing durable, it was already stored, or extraction failed. `heirmos status`
@@ -86,6 +86,11 @@ verdict as a `state` value:
 | `extract_failed` | the server has the text and will re-run it — nothing is re-sent |
 | `send_failed` | never reached the server; re-sent from the transcript (up to 5 tries, 14 days), then `send_abandoned` |
 | `below_min` | too short and no decision in it — not sent |
+
+`heirmos status` works from any terminal: it reads the receipts this plugin's
+hooks keep under Claude Code's plugin data directory as well as
+`~/.heirmos/state`. (0.4.0 read only the latter and listed nothing here —
+`uv tool upgrade heirmos-cli`.)
 
 Recovery is automatic and bounded: each capture run settles at most two unsent
 captures and two failed extractions, and a failed extraction is retried

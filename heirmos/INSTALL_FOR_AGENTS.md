@@ -175,7 +175,8 @@ sessions, which show up about a minute after a session ends. The user can
 browse, edit or archive any memory at <https://dashboard.heirmos.com>.
 
 To see whether a session's capture became a memory, run `heirmos status`
-(CLI 0.4 or newer; `uv tool upgrade heirmos-cli` if the command is missing).
+(CLI 0.4.1 or newer; `uv tool upgrade heirmos-cli` if the command is missing or
+lists nothing).
 It lists recent captures as stored, waiting for review, already known, still
 processing or failed. A failed one is retried automatically on a later
 capture; `heirmos status --retry` retries it now.
