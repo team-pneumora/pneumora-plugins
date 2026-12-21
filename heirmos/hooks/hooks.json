@@ -1,5 +1,5 @@
 {
-  "description": "Heirmos: briefing at SessionStart (stdout → context), capture at PreCompact / SessionEnd (detached, never blocks). Missing CLI or API key = silent exit 0.",
+  "description": "Heirmos: briefing at SessionStart (stdout → context), capture at PreCompact / SessionEnd (detached, never blocks), and after an answer (Stop) only if the user turned incremental capture on. Missing CLI or API key = silent exit 0.",
   "hooks": {
     "SessionStart": [
       {
@@ -18,6 +18,18 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" capture --from-hook --detach",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" capture --from-hook --detach --incremental",
+            "async": true,
             "timeout": 20
           }
         ]

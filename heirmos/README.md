@@ -57,10 +57,40 @@ confirms the account.
 | `SessionStart` | `heirmos briefing --from-hook` | stdout is added to Claude's context (≤ ~1 500 tokens) |
 | `PreCompact` | `heirmos capture --from-hook --detach` | spawns a background worker and returns immediately |
 | `SessionEnd` | `heirmos capture --from-hook --detach` | same worker; SessionEnd has a 1.5 s hook budget, hence `--detach` |
+| `Stop` (after each answer) | `heirmos capture --from-hook --detach --incremental` | does nothing unless you turn it on — see *Capture during the session* |
 
 Capture only sends turns newer than the last successful capture for that session
 (state file under `~/.heirmos/state/`, or `$CLAUDE_PLUGIN_DATA/state` inside the
 plugin runtime). Logs: `<state dir>/capture.log`.
+
+### Capture during the session (CLI 0.5.0+, off by default)
+
+Normally a decision reaches your other agents when this session is compacted or
+ends. To hand it over while the session is still open:
+
+```bash
+git config heirmos.incremental on     # this repository (--global: all of them)
+# or: export HEIRMOS_INCREMENTAL=1
+```
+
+Claude's answers are not held up: the hook runs in the background, prints
+nothing and always exits 0. After an answer, it sends the new part of the
+conversation only if
+
+- you stated a decision or a preference, or
+- 2 000 characters have gathered, or
+- 10 minutes have passed since the last send and there are at least 200 characters.
+
+The answer you have not replied to yet always waits for the next run, because
+your reply is what tells a proposal from a decision. Whatever is left goes at
+compaction or session end, as before; each run continues where the last one stopped.
+
+Before you turn it on:
+
+- One long session becomes several smaller requests, at most one per answer.
+- `--skip-session` cannot take back what an earlier answer already sent. For
+  something that must not leave, use `<private>` or skip the session first.
+- A `.heirmos` file cannot turn this on, so a repository you clone can't either.
 
 ### Did it actually become a memory? (CLI 0.4.1+)
 
@@ -86,6 +116,8 @@ verdict as a `state` value:
 | `extract_failed` | the server has the text and will re-run it — nothing is re-sent |
 | `send_failed` | never reached the server; re-sent from the transcript (up to 5 tries, 14 days), then `send_abandoned` |
 | `below_min` | too short and no decision in it — not sent |
+| `disabled` · `skipped` | capture is off for this project, or you excluded the session |
+| `held` | a redaction rule could not be applied, or git did not answer — sent on a later run once that is settled |
 
 `heirmos status` works from any terminal: it reads the receipts this plugin's
 hooks keep under Claude Code's plugin data directory as well as
@@ -124,11 +156,66 @@ Without MCP, `heirmos read <path>` prints one memory in full (and, like
 
 ## Privacy
 
-- Only **your prompts and Claude's prose** leave the machine — tool calls, tool
-  results, file contents and thinking blocks are dropped before anything is sent.
-- Credential-shaped strings (`sk-…`, `hk_…`, AWS/GitHub/Slack/Google keys, JWTs,
-  bearer values, URL passwords, `password: …`, Korean phone / RRN / card numbers)
-  are redacted client-side. Heirmos' own privacy scoring grades the rest.
+### What a capture sends
+
+| Sent | Not sent |
+|---|---|
+| the prompts you type | tool calls and their results (files read, command output) |
+| Claude's prose replies | thinking blocks, system and hook messages |
+| a title, timestamps, the session id | compaction summaries, sub-agent conversations |
+| the project's name and git remote (credentials stripped) | local paths |
+
+**Code or logs you paste into a prompt are part of that prompt, so they are
+sent.** To see exactly what would go, before it goes:
+
+```bash
+heirmos capture --preview     # the exact text, nothing is sent
+```
+
+Run it in the repository (or as `! heirmos capture --preview` inside Claude Code);
+it picks the current session by itself.
+
+### Keeping things back (CLI 0.5.0+)
+
+| To keep back | Do this |
+|---|---|
+| part of a prompt | wrap it in `<private> … </private>`. Claude's replies to that prompt are kept back too, because they tend to repeat it |
+| this session | `heirmos capture --skip-session` (undo: `--resume-session`) |
+| this repository | `git config heirmos.capture off` (and/or `heirmos.briefing off`) |
+| a folder, or a repository for everyone who clones it | a `.heirmos` file in it: `capture = off`, `briefing = off`; an empty file means both |
+| everything, for one shell | `HEIRMOS_CAPTURE=off`, `HEIRMOS_BRIEFING=off` |
+| strings only you know are sensitive | a rule in `~/.heirmos/redact.toml` |
+
+```toml
+# ~/.heirmos/redact.toml — applied before the built-in patterns
+[[rule]]
+name = "customer"            # shows up as [REDACTED:custom-customer]
+pattern = 'ACME-\d+'
+ignore_case = true
+```
+
+- What was said while a session or project was off is not sent later, even after
+  you turn it back on.
+- `<private>` left open runs to the end of that prompt. Written in backticks
+  (`` `<private>` ``) it is only a mention.
+- If a rule cannot be applied (a typo in the file), captures are **held, not sent
+  without it**. `heirmos status` says so; they go out once the file is fixed.
+- `heirmos status` shows how much was kept back or masked in each capture.
+
+### What this does not do
+
+- Masking recognises known shapes (`sk-…`, `hk_…`, AWS/GitHub/Slack/Google keys,
+  JWTs, bearer values, URL passwords, `password: …`, Korean phone / RRN / card
+  numbers) plus your rules. A secret in some other shape can get through. Use
+  `<private>` for anything that must not leave.
+- `<private>` covers that prompt and its replies. If you or Claude bring the same
+  thing up again later without the tag, that later turn is sent.
+- The tag is for Heirmos only: Claude still reads what is inside it.
+- These settings govern the automatic hooks. They don't stop Claude from calling
+  the `heirmos_write` tool.
+- Nothing here removes what was sent earlier. Memories can be archived in the
+  dashboard; the conversation text that was sent stays on the server — there is no
+  delete for it yet.
 - The briefing never records a "recall" — only reading a memory does.
 
 ## Environment
@@ -141,6 +228,8 @@ Without MCP, `heirmos read <path>` prints one memory in full (and, like
 | `HEIRMOS_STATE_DIR` | `~/.heirmos/state` | capture offsets, capture receipts + `capture.log` |
 | `HEIRMOS_PROJECT` | — | name this checkout's project yourself (see *Projects*) |
 | `HEIRMOS_BRIEFING_SCOPE` | `shared` | `project` · `shared` (this project + your general memories) · `all` |
+| `HEIRMOS_CAPTURE` · `HEIRMOS_BRIEFING` | `on` | `off` stops automatic capture / the briefing (see *Privacy*) |
+| `HEIRMOS_INCREMENTAL` | `off` | `1` also captures during the session (see *Capture during the session*) |
 
 ## Projects (CLI 0.4+)
 

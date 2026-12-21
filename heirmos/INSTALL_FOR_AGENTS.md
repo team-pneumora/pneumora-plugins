@@ -33,9 +33,16 @@ Say this in your own words, then ask whether to go ahead:
 
 - At compaction and at session end, **their prompts and your prose replies**
   are sent to Heirmos (api.heirmos.com). Tool calls, tool output, file contents
-  and thinking stay on the machine. Strings that look like credentials (keys,
-  tokens, passwords, card and phone numbers) are removed on the machine before
-  anything is sent.
+  and thinking stay on the machine. Code or logs the user pastes into a prompt
+  are part of the prompt, so those are sent. Strings that look like known kinds
+  of credentials (keys, tokens, passwords, card and phone numbers) are masked on
+  the machine first; that is pattern matching, not a guarantee.
+- They can keep things back: `<private> … </private>` around part of a prompt,
+  `git config heirmos.capture off` for a repository, and
+  `heirmos capture --preview` to see the exact text before it goes.
+- Sending during the session, not only at its end, is available but off. Turn it
+  on only if they ask for it (`git config heirmos.incremental on`, CLI 0.5.0 or
+  newer).
 - Heirmos uses the OpenAI API to pick durable facts out of that text and to
   build its search index.
 - They need a Heirmos account (Google sign-in) and an API key. You will ask
