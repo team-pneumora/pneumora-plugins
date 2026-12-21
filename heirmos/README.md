@@ -62,6 +62,42 @@ Capture only sends turns newer than the last successful capture for that session
 (state file under `~/.heirmos/state/`, or `$CLAUDE_PLUGIN_DATA/state` inside the
 plugin runtime). Logs: `<state dir>/capture.log`.
 
+### Did it actually become a memory? (CLI 0.4+)
+
+A capture can reach the server and still produce nothing — the conversation held
+nothing durable, it was already stored, or extraction failed. `heirmos status`
+tells these apart:
+
+```bash
+heirmos status            # recent captures, newest first
+heirmos status --retry    # settle anything still owed, now
+heirmos status --json     # for scripts
+```
+
+Each line is a one-sentence description (in Korean); `--json` carries the same
+verdict as a `state` value:
+
+| `state` | Meaning |
+|---|---|
+| `stored` | new memories were created |
+| `review` | created, but waiting for you in the dashboard (low confidence or a conflict) |
+| `duplicate` · `nothing_new` | received and processed; nothing to add |
+| `processing` | received; extraction still running |
+| `extract_failed` | the server has the text and will re-run it — nothing is re-sent |
+| `send_failed` | never reached the server; re-sent from the transcript (up to 5 tries, 14 days), then `send_abandoned` |
+| `below_min` | too short and no decision in it — not sent |
+
+Recovery is automatic and bounded: each capture run settles at most two unsent
+captures and two failed extractions, and a failed extraction is retried
+server-side three times (30 min, 4 h, 24 h apart). The same list — minus
+anything that never reached the server — is on the dashboard under
+**/account → Recent auto-captures**.
+
+Short sessions: a span under 200 characters is sent only when *your* turn states
+a decision or a preference ("let's go with Postgres", "always answer in Korean"),
+or approves one Claude just proposed. `heirmos capture --no-short-signals` goes
+back to the plain length threshold.
+
 ## Skills
 
 - `/heirmos:recall` — pull relevant memories into the current task (MCP tools if
@@ -97,13 +133,34 @@ Without MCP, `heirmos read <path>` prints one memory in full (and, like
 | `HEIRMOS_API_KEY` | — | required; missing ⇒ hooks do nothing |
 | `HEIRMOS_API_BASE` | `https://api.heirmos.com` | self-hosted: your API URL |
 | `HEIRMOS_SOURCE` | `claude-code` | client label (`Memory.source` / recall source) |
-| `HEIRMOS_STATE_DIR` | `~/.heirmos/state` | capture offsets + `capture.log` |
+| `HEIRMOS_STATE_DIR` | `~/.heirmos/state` | capture offsets, capture receipts + `capture.log` |
+| `HEIRMOS_PROJECT` | — | name this checkout's project yourself (see *Projects*) |
+| `HEIRMOS_BRIEFING_SCOPE` | `shared` | `project` · `shared` (this project + your general memories) · `all` |
+
+## Projects (CLI 0.4+)
+
+A project is identified by its **git remote**, not just its folder name:
+`git@github.com:alpha/billing.git` and `https://github.com/alpha/billing` are the
+same project on every machine; `alpha/billing` and `beta/billing` are two
+projects and get two folders (`Projects/billing/`, `Projects/billing-beta/`).
+The name you see stays the repository name.
+
+- No remote ⇒ the folder name is the identity, as before. Linked worktrees share
+  the main checkout's project.
+- To split a worktree or a remoteless copy into its own project:
+  `git config --worktree heirmos.project <name>` (or `HEIRMOS_PROJECT=<name>`).
+- The session briefing shows this project's memories plus your general ones
+  (preferences, knowledge). `heirmos briefing --scope all` brings other
+  projects' memories back into it; `--scope project` drops the general ones.
+- Nothing already stored is moved or merged. A folder that existed before 0.4
+  is kept by the first repository that captures into it.
 
 ## Troubleshooting
 
 - No briefing? `heirmos whoami` — a key/network problem prints one line; a
   missing CLI means the wrapper found neither `heirmos` nor `python -m heirmos_cli`.
-- Capture not arriving? Check `<state dir>/capture.log`; a failed chunk leaves
-  the offset at the last success and the next session end retries the rest.
-- Wrong project? The prefix comes from the git remote name (`projects/<repo>/`);
-  override with `heirmos briefing --prefix projects/<name>/`.
+- Capture not arriving? `heirmos status` shows where it stopped (not sent /
+  received / extraction failed); details are in `<state dir>/capture.log`. A
+  failed send leaves the offset at the last success and is retried later.
+- Wrong project? See *Projects* above — `git config heirmos.project <name>`
+  renames it; `heirmos briefing --prefix projects/<name>/` overrides one run.
